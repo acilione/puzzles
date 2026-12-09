@@ -52,7 +52,7 @@ export function undo(game: Game): Game {
 }
 
 export function outcome(pegs: ReadonlySet<number>): 'playing' | 'won' | 'stuck' {
-  if (pegs.size === 1) return 'won';
+  if (pegs.size === 1) return pegs.has(center) ? 'won' : 'stuck';
   return holes.some(from => destinations(pegs, from).length > 0) ? 'playing' : 'stuck';
 }
 

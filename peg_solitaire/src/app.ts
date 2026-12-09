@@ -52,7 +52,8 @@ function render() {
     const kind = occupied ? copy.peg : target ? copy.target : copy.empty;
     button.setAttribute('aria-label', copy.cell(kind, Math.floor(cell / size) + 1, cell % size + 1));
   }
-  const objective = state === 'playing' ? copy.objective : copy[state];
+  let objective = state === 'playing' ? copy.objective : copy[state];
+  if (state === 'stuck' && game.pegs.size === 1) objective = copy.offCenter;
   const hint = state === 'stuck' ? copy.retry : state === 'won' ? '' :
     selected === null ? copy.pick : targets.length ? copy.choose : copy.blocked;
   document.getElementById('objective')!.textContent = objective;

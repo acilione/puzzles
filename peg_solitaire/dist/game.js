@@ -48,7 +48,7 @@ export function undo(game) {
 }
 export function outcome(pegs) {
     if (pegs.size === 1)
-        return 'won';
+        return pegs.has(center) ? 'won' : 'stuck';
     return holes.some(from => destinations(pegs, from).length > 0) ? 'playing' : 'stuck';
 }
 // Replaying legal jumps restores the board and its undo history together.

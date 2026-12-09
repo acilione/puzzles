@@ -51,8 +51,15 @@ test('a full solution wins, survives a reload, and can be undone all the way bac
   assert.deepEqual(game, newGame());
 });
 
-test('a single peg wins anywhere, while isolated pegs leave the game stuck', () => {
-  assert.equal(outcome(new Set([2])), 'won');
+test('the final two pegs can finish in the center or at the edge, with different outcomes', () => {
+  const game = { pegs: new Set([31, 38]), history: [] };
+  assert.equal(outcome(jump(game, 38, center).pegs), 'won');
+  const offCenter = jump(game, 31, 45);
+  assert.equal(outcome(offCenter.pegs), 'stuck');
+  assert.deepEqual(undo(offCenter), game);
+});
+
+test('isolated pegs leave the game stuck even when one is in the center', () => {
   assert.equal(outcome(new Set([2, center])), 'stuck');
 });
 

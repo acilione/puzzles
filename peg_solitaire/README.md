@@ -1,6 +1,6 @@
 # Peg Solitaire
 
-Jump over an adjacent peg into the empty hole beyond it to remove the jumped peg. Leave a single peg anywhere on the 33-hole English board to win. [Play Peg Solitaire](https://acilione.github.io/puzzles/peg_solitaire/)
+On the 33-hole English board, the center hole starts empty. Jump over an adjacent peg into the empty hole beyond it to remove the jumped peg. You win when the last peg is in the center hole. [Play Peg Solitaire](https://acilione.github.io/puzzles/peg_solitaire/)
 
 Select a peg and then a marked hole with a mouse or touch. With a keyboard, Tab to the board, use the arrows to navigate, and press Enter or Space to select. Undo takes back the last jump, including after a reload.
 
