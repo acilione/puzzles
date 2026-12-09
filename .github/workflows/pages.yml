@@ -22,9 +22,9 @@ jobs:
           node-version: 24
       - name: Apply shared controls and themes
         run: node shared/sync.mjs
-      - name: Build and test both games
+      - name: Build and test the games
         run: |
-          for game in klotski fifteen_puzzle; do
+          for game in klotski fifteen_puzzle peg_solitaire; do
             npm ci --prefix "$game"
             npm test --prefix "$game"
           done
@@ -34,6 +34,7 @@ jobs:
           cp site/index.html shared/interface.css shared/theme.js _site/
           cp -R klotski/dist _site/klotski
           cp -R fifteen_puzzle/dist _site/fifteen_puzzle
+          cp -R peg_solitaire/dist _site/peg_solitaire
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f2e9">
+  <meta name="description" content="Jump over pegs until only one remains.">
+  <title>Peg Solitaire</title>
+  <link rel="icon" href="data:,">
+  <!-- shared theme -->
+<script>
+// Run in the document head so a saved preference applies before the board is painted.
+(() => {
+  const key = 'puzzles-theme';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const root = document.documentElement;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+
+  function valid(value) {
+    return value === 'light' || value === 'dark' ? value : null;
+  }
+
+  function readLocal(name) {
+    try { return valid(localStorage.getItem(name)); } catch { return null; }
+  }
+
+  function readShared() {
+    // Cookies follow the hostname across the two local servers' different ports.
+    try {
+      const prefix = key + '=';
+      const cookie = document.cookie.split('; ').find(entry => entry.startsWith(prefix));
+      const theme = valid(cookie?.slice(prefix.length));
+      if (theme) return theme;
+    } catch { /* Storage can be restricted by the browser. */ }
+    return readLocal(key);
+  }
+
+  function remember(value) {
+    try { document.cookie = key + '=' + value + '; Path=/; Max-Age=31536000; SameSite=Lax'; } catch {}
+    try { localStorage.setItem(key, value); } catch {}
+  }
+
+  let choice = readShared();
+  if (!choice) {
+    choice = readLocal(root.dataset.legacyThemeKey);
+    if (choice) remember(choice);
+  }
+
+  function render() {
+    const dark = choice === 'dark' || (!choice && system.matches);
+    root.dataset.theme = dark ? 'dark' : 'light';
+    themeColor.content = dark ? '#211e1a' : '#f6f2e9';
+    const button = document.getElementById('theme');
+    if (button) {
+      button.setAttribute('aria-pressed', String(dark));
+      button.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+    }
+  }
+
+  function refresh() {
+    choice = readShared() ?? choice;
+    render();
+  }
+
+  render();
+  document.addEventListener('DOMContentLoaded', () => {
+    refresh();
+    document.getElementById('theme').addEventListener('click', () => {
+      choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      remember(choice);
+      render();
+    });
+  });
+  system.addEventListener('change', refresh);
+  window.addEventListener('storage', event => { if (event.key === key || event.key === null) refresh(); });
+  window.cookieStore?.addEventListener('change', refresh);
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('focus', refresh);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+})();
+</script>
+  <!-- /shared theme -->
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.7c0 1.8-2.5 2-2.5 3.8M12 16.8h.01"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14a8.8 8.8 0 0 1-10.6-10.6A9 9 0 1 0 20.5 14Z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12"/></symbol>
+  </defs></svg>
+  <header class="topbar"><div class="topbar-inner">
+    <h1 data-copy="title">Peg Solitaire</h1>
+    <!-- shared navigation -->
+    <div class="topbar-actions">
+      <button id="theme" class="icon-button" data-label="darkMode" aria-pressed="false" aria-label="Dark mode" title="Dark mode">
+        <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <div class="language-control">
+        <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+        <select id="language" data-label="language" aria-label="Language" title="Language">
+          <option value="it" lang="it">Italiano</option>
+          <option value="en" lang="en" selected>English</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="es" lang="es">Español</option>
+          <option value="de" lang="de">Deutsch</option>
+        </select>
+        <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </div>
+      <button id="help" class="help-button" data-label="help" aria-label="How to play" title="How to play">
+        <svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span data-copy="help">How to play</span>
+      </button>
+    </div>
+    <!-- /shared navigation -->
+  </div></header>
+  <main>
+    <div class="stage">
+      <div class="wood-frame">
+        <div id="board" data-label="board" role="group" aria-label="Cross-shaped peg board" aria-describedby="objective hint"></div>
+      </div>
+    </div>
+    <section class="panel" aria-labelledby="objective">
+      <div class="feedback" aria-live="polite" aria-atomic="true">
+        <h2 id="objective">Jump over pegs until only one remains.</h2>
+        <p id="hint">Select a peg to see where it can jump.</p>
+      </div>
+      <div class="controls">
+        <div class="score"><span data-copy="remaining">Pegs left</span><output id="count" data-label="remaining" aria-label="Pegs left">32</output></div>
+        <button id="undo" class="secondary-button" data-label="undo" aria-label="Undo" title="Undo" disabled>
+          <svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg><span data-copy="undo">Undo</span>
+        </button>
+        <button id="restart" class="primary-button" data-copy="restart" disabled>Restart</button>
+      </div>
+    </section>
+  </main>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <h2 id="help-title" data-copy="help">How to play</h2>
+    <p data-copy="objective">Jump over pegs until only one remains.</p>
+    <p data-copy="rules">Jump horizontally or vertically over one adjacent peg into the empty hole just beyond it. The peg you jumped over is removed.</p>
+    <p data-copy="keys">Use the arrow keys to reach a peg. Press Enter or Space to select it, then do the same on a marked hole.</p>
+    <form method="dialog"><button class="primary-button" data-copy="close">Close</button></form>
+  </dialog>
+  <dialog id="restart-dialog" aria-labelledby="restart-title">
+    <h2 id="restart-title" data-copy="restartTitle">Start again?</h2>
+    <p data-copy="restartPrompt">All 32 pegs will return to their starting positions.</p>
+    <form method="dialog">
+      <button class="secondary-button" value="cancel" data-copy="keepPlaying" autofocus>Keep playing</button>
+      <button class="primary-button" value="restart" data-copy="restart">Restart</button>
+    </form>
+  </dialog>
+</body>
+</html>

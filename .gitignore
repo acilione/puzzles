@@ -1,2 +1,4 @@
 node_modules/
 *:Zone.Identifier
+/design_spec.md
+/puzzles.md

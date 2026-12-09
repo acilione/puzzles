@@ -13,7 +13,7 @@ function embed(text, start, end, content) {
   return text.slice(0, from + start.length) + '\n' + content + '\n' + text.slice(to);
 }
 
-for (const game of ['klotski', 'fifteen_puzzle']) {
+for (const game of ['klotski', 'fifteen_puzzle', 'peg_solitaire']) {
   const index = file('../' + game + '/dist/index.html');
   const styles = file('../' + game + '/dist/style.css');
   let html = await readFile(index, 'utf8');

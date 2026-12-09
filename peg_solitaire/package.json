@@ -1,0 +1,18 @@
+{
+  "name": "peg-solitaire",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test",
+    "typecheck": "tsc --noEmit",
+    "start": "node local-server.mjs",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
