@@ -3,6 +3,7 @@ import type { Direction, Shape } from './game.js';
 interface Messages {
   language: string;
   darkMode: string;
+  otherPuzzles: string;
   description: string;
   objective: string;
   help: string;
@@ -44,7 +45,7 @@ interface Messages {
 
 export const catalogs = {
   it: {
-    language: 'Lingua', darkMode: 'Modalità scura', description: 'Porta il quadrato rosso all’uscita.',
+    language: 'Lingua', darkMode: 'Modalità scura', otherPuzzles: 'Altri puzzle', description: 'Porta il quadrato rosso all’uscita.',
     objective: 'Porta il <strong>quadrato rosso</strong> all’uscita.',
     help: 'Come si gioca', boardLabel: 'Tavoliere Klotski, quattro colonne e cinque righe', exit: 'Uscita',
     blocked: 'Pezzo bloccato. Scegli un altro blocco.', blockedDirection: 'Direzione bloccata.',
@@ -57,7 +58,7 @@ export const catalogs = {
       'Quando lasci il blocco, ogni tratto in linea retta conta come una mossa. Tornare sui propri passi annulla quel tratto. Seleziona una voce dello storico per rivedere la posizione.'
     ],
     source: 'Lo schema classico Heng Dao Li Ma', play: 'Gioca', victory: 'Hai liberato Cao Cao!',
-    winText: 'Hai risolto il Klotski in <strong>{moves}</strong>.', reviewGame: 'Rivedi la partita', restartTitle: 'Ricominciare?',
+    winText: 'Hai risolto il Klotski in <strong>{moves}</strong>.', reviewGame: 'Rivedi la partita', restartTitle: 'Ricomincia',
     restartText: 'I blocchi torneranno alla posizione iniziale. Il contatore e lo storico delle mosse verranno azzerati.',
     cancel: 'Annulla', newGame: 'Nuova partita. Contatore a zero.', currentGame: 'Partita corrente',
     pieces: {goal:'Cao Cao',vertical:'Generale',horizontal:'Guan Yu',square:'Soldato'},
@@ -67,7 +68,7 @@ export const catalogs = {
     reviewing: (n, total) => `Mossa ${n} di ${total}`, moveOption: (name, dir, n) => `Sposta ${name} ${dir} di ${n} ${n === 1 ? 'casella' : 'caselle'}`
   },
   en: {
-    language: 'Language', darkMode: 'Dark mode', description: 'Guide the red square to the exit.',
+    language: 'Language', darkMode: 'Dark mode', otherPuzzles: 'Other puzzles', description: 'Guide the red square to the exit.',
     objective: 'Guide the <strong>red square</strong> to the exit.',
     help: 'How to play', boardLabel: 'Klotski board, four columns and five rows', exit: 'Exit',
     blocked: 'This block is stuck. Choose another block.', blockedDirection: 'That direction is blocked.',
@@ -90,7 +91,7 @@ export const catalogs = {
     reviewing: (n, total) => `Move ${n} of ${total}`, moveOption: (name, dir, n) => `Move ${name} ${dir} by ${n} ${n === 1 ? 'square' : 'squares'}`
   },
   fr: {
-    language: 'Langue', darkMode: 'Mode sombre', description: 'Amenez le carré rouge à la sortie.',
+    language: 'Langue', darkMode: 'Mode sombre', otherPuzzles: 'Autres puzzles', description: 'Amenez le carré rouge à la sortie.',
     objective: 'Amenez le <strong>carré rouge</strong> à la sortie.',
     help: 'Règles du jeu', boardLabel: 'Plateau de Klotski, quatre colonnes et cinq rangées', exit: 'Sortie',
     blocked: 'Ce bloc est coincé. Choisissez-en un autre.', blockedDirection: 'Cette direction est bloquée.',
@@ -113,7 +114,7 @@ export const catalogs = {
     reviewing: (n, total) => `Coup ${n} sur ${total}`, moveOption: (name, dir, n) => `Déplacer ${name} ${dir} de ${n} ${n === 1 ? 'case' : 'cases'}`
   },
   es: {
-    language: 'Idioma', darkMode: 'Modo oscuro', description: 'Lleva el cuadrado rojo a la salida.',
+    language: 'Idioma', darkMode: 'Modo oscuro', otherPuzzles: 'Otros puzles', description: 'Lleva el cuadrado rojo a la salida.',
     objective: 'Lleva el <strong>cuadrado rojo</strong> a la salida.',
     help: 'Cómo jugar', boardLabel: 'Tablero de Klotski, cuatro columnas y cinco filas', exit: 'Salida',
     blocked: 'Este bloque está atascado. Elige otro.', blockedDirection: 'Esa dirección está bloqueada.',
@@ -136,7 +137,7 @@ export const catalogs = {
     reviewing: (n, total) => `Movimiento ${n} de ${total}`, moveOption: (name, dir, n) => `Mover ${name} ${dir}: ${n} ${n === 1 ? 'casilla' : 'casillas'}`
   },
   de: {
-    language: 'Sprache', darkMode: 'Dunkelmodus', description: 'Bringe das rote Quadrat zum Ausgang.',
+    language: 'Sprache', darkMode: 'Dunkelmodus', otherPuzzles: 'Weitere Rätsel', description: 'Bringe das rote Quadrat zum Ausgang.',
     objective: 'Bringe das <strong>rote Quadrat</strong> zum Ausgang.',
     help: 'Spielregeln', boardLabel: 'Klotski-Spielbrett mit vier Spalten und fünf Reihen', exit: 'Ausgang',
     blocked: 'Dieser Block sitzt fest. Wähle einen anderen.', blockedDirection: 'Diese Richtung ist blockiert.',

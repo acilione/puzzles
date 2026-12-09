@@ -1,5 +1,5 @@
 const italian = {
-  title: 'Gioco del 15', language: 'Lingua', darkMode: 'Modalità scura', help: 'Come si gioca',
+  title: 'Gioco del 15', language: 'Lingua', darkMode: 'Modalità scura', help: 'Come si gioca', otherPuzzles: 'Altri puzzle',
   board: 'Tessere, quattro righe per quattro colonne', game: 'Partita',
   objective: 'Ordina le tessere da 1 a 15, lasciando il vuoto in basso a destra.',
   moves: 'Mosse', undo: 'Annulla', newGame: 'Nuova partita', close: 'Chiudi',
@@ -17,7 +17,7 @@ export type TextKey = { [K in keyof Messages]: Messages[K] extends string ? K : 
 export const catalogs = {
   it: italian,
   en: {
-    title: '15 Puzzle', language: 'Language', darkMode: 'Dark mode', help: 'How to play',
+    title: '15 Puzzle', language: 'Language', darkMode: 'Dark mode', help: 'How to play', otherPuzzles: 'Other puzzles',
     board: 'Tiles, four rows and four columns', game: 'Game',
     objective: 'Arrange the tiles from 1 to 15, leaving the bottom-right corner empty.',
     moves: 'Moves', undo: 'Undo', newGame: 'New game', close: 'Close',
@@ -30,7 +30,7 @@ export const catalogs = {
     victory: count => `Solved in ${count} ${count === 1 ? 'move' : 'moves'}!`
   },
   fr: {
-    title: 'Taquin', language: 'Langue', darkMode: 'Mode sombre', help: 'Règles du jeu',
+    title: 'Taquin', language: 'Langue', darkMode: 'Mode sombre', help: 'Règles du jeu', otherPuzzles: 'Autres puzzles',
     board: 'Grille de quatre lignes et quatre colonnes', game: 'Partie',
     objective: 'Rangez les tuiles de 1 à 15 en laissant la case en bas à droite vide.',
     moves: 'Coups', undo: 'Annuler', newGame: 'Nouvelle partie', close: 'Fermer',
@@ -43,7 +43,7 @@ export const catalogs = {
     victory: count => `Résolu en ${count} ${count === 1 ? 'coup' : 'coups'} !`
   },
   es: {
-    title: 'Juego del 15', language: 'Idioma', darkMode: 'Modo oscuro', help: 'Cómo jugar',
+    title: 'Juego del 15', language: 'Idioma', darkMode: 'Modo oscuro', help: 'Cómo jugar', otherPuzzles: 'Otros puzles',
     board: 'Tablero de cuatro filas y cuatro columnas', game: 'Partida',
     objective: 'Ordena las fichas del 1 al 15 y deja libre la esquina inferior derecha.',
     moves: 'Movimientos', undo: 'Deshacer', newGame: 'Nueva partida', close: 'Cerrar',
@@ -56,7 +56,7 @@ export const catalogs = {
     victory: count => `¡Resuelto en ${count} ${count === 1 ? 'movimiento' : 'movimientos'}!`
   },
   de: {
-    title: '15-Puzzle', language: 'Sprache', darkMode: 'Dunkelmodus', help: 'Spielregeln',
+    title: '15-Puzzle', language: 'Sprache', darkMode: 'Dunkelmodus', help: 'Spielregeln', otherPuzzles: 'Weitere Rätsel',
     board: 'Spielfeld mit vier Zeilen und vier Spalten', game: 'Partie',
     objective: 'Ordne die Steine von 1 bis 15. Das Feld unten rechts bleibt frei.',
     moves: 'Züge', undo: 'Zurücknehmen', newGame: 'Neues Spiel', close: 'Schließen',

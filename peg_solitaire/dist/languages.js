@@ -1,5 +1,5 @@
 const english = {
-    title: 'Peg Solitaire', language: 'Language', darkMode: 'Dark mode', help: 'How to play',
+    title: 'Peg Solitaire', language: 'Language', darkMode: 'Dark mode', help: 'How to play', otherPuzzles: 'Other puzzles',
     objective: 'Leave a single peg in the center hole.', board: 'Cross-shaped peg board',
     pick: 'Select a peg to see where it can jump.', choose: 'Choose a marked hole to jump.',
     blocked: 'This peg has no jumps. Select another.', stuck: 'No jumps left.',
@@ -14,7 +14,7 @@ const english = {
 export const catalogs = {
     en: english,
     it: {
-        title: 'Solitario', language: 'Lingua', darkMode: 'Modalità scura', help: 'Come si gioca',
+        title: 'Solitario', language: 'Lingua', darkMode: 'Modalità scura', help: 'Come si gioca', otherPuzzles: 'Altri puzzle',
         objective: 'Lascia una sola pedina nel foro centrale.', board: 'Tavoliere a croce',
         pick: 'Seleziona una pedina per vedere dove può saltare.', choose: 'Scegli un foro evidenziato per saltare.',
         blocked: 'Questa pedina non può saltare. Scegline un’altra.', stuck: 'Nessun salto disponibile.',
@@ -22,12 +22,12 @@ export const catalogs = {
         remaining: 'Pedine rimaste', undo: 'Annulla', restart: 'Ricomincia', close: 'Chiudi',
         rules: 'Salta in orizzontale o in verticale sopra una pedina adiacente e atterra nel foro vuoto subito dopo. La pedina saltata viene rimossa.',
         keys: 'Raggiungi una pedina con le frecce. Premi Invio o Spazio per selezionarla, poi fai lo stesso su un foro evidenziato.',
-        restartTitle: 'Ricominciare la partita?', restartPrompt: 'Le 32 pedine torneranno nelle posizioni iniziali.',
+        restartTitle: 'Ricomincia', restartPrompt: 'Le 32 pedine torneranno nelle posizioni iniziali.',
         keepPlaying: 'Continua a giocare', peg: 'Pedina', empty: 'Foro vuoto', target: 'Destinazione del salto',
         cell: (kind, row, col) => `${kind}, riga ${row}, colonna ${col}`
     },
     fr: {
-        title: 'Solitaire', language: 'Langue', darkMode: 'Mode sombre', help: 'Règles du jeu',
+        title: 'Solitaire', language: 'Langue', darkMode: 'Mode sombre', help: 'Règles du jeu', otherPuzzles: 'Autres puzzles',
         objective: 'Laissez un seul pion dans le trou central.', board: 'Plateau en croix',
         pick: 'Sélectionnez un pion pour voir où il peut sauter.', choose: 'Choisissez un trou en surbrillance pour sauter.',
         blocked: 'Ce pion ne peut pas sauter. Choisissez-en un autre.', stuck: 'Aucun saut possible.',
@@ -40,7 +40,7 @@ export const catalogs = {
         cell: (kind, row, col) => `${kind}, ligne ${row}, colonne ${col}`
     },
     es: {
-        title: 'Solitario', language: 'Idioma', darkMode: 'Modo oscuro', help: 'Cómo jugar',
+        title: 'Solitario', language: 'Idioma', darkMode: 'Modo oscuro', help: 'Cómo jugar', otherPuzzles: 'Otros puzles',
         objective: 'Deja una sola ficha en el hueco central.', board: 'Tablero en forma de cruz',
         pick: 'Selecciona una ficha para ver adónde puede saltar.', choose: 'Elige un hueco marcado para saltar.',
         blocked: 'Esta ficha no puede saltar. Elige otra.', stuck: 'No quedan saltos.',
@@ -53,7 +53,7 @@ export const catalogs = {
         cell: (kind, row, col) => `${kind}, fila ${row}, columna ${col}`
     },
     de: {
-        title: 'Solitär', language: 'Sprache', darkMode: 'Dunkelmodus', help: 'Spielregeln',
+        title: 'Solitär', language: 'Sprache', darkMode: 'Dunkelmodus', help: 'Spielregeln', otherPuzzles: 'Weitere Rätsel',
         objective: 'Lass einen einzigen Stein im mittleren Loch übrig.', board: 'Kreuzförmiges Spielbrett',
         pick: 'Wähle einen Stein, um seine Sprungziele zu sehen.', choose: 'Wähle ein markiertes Loch als Sprungziel.',
         blocked: 'Dieser Stein kann nicht springen. Wähle einen anderen.', stuck: 'Kein Sprung mehr möglich.',
