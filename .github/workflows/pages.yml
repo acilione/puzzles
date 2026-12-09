@@ -1,0 +1,53 @@
+name: Publish puzzles
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Apply shared controls and themes
+        run: node shared/sync.mjs
+      - name: Build and test both games
+        run: |
+          for game in klotski fifteen_puzzle; do
+            npm ci --prefix "$game"
+            npm test --prefix "$game"
+          done
+      - name: Assemble the static site
+        run: |
+          mkdir _site
+          cp site/index.html shared/interface.css shared/theme.js _site/
+          cp -R klotski/dist _site/klotski
+          cp -R fifteen_puzzle/dist _site/fifteen_puzzle
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

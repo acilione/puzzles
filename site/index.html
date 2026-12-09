@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2e9">
+  <meta name="description" content="Play Klotski and the Fifteen Puzzle in your browser.">
+  <title>Puzzles</title>
+  <link rel="icon" href="./klotski/assets/tavola.svg" type="image/svg+xml">
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./interface.css">
+  <style>
+    @font-face { font-family: "Baskervville"; src: url("./klotski/assets/fonts/baskervville-600.woff2"); font-weight: 600; font-display: swap; }
+    @font-face { font-family: "DM Sans"; src: url("./klotski/assets/fonts/dm-sans-400.woff2"); font-weight: 400; font-display: swap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(calc(100% - 32px), 700px); margin: clamp(20px, 8vh, 80px) auto; }
+    nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+    .game { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .45rem 1rem; padding: clamp(18px, 4vw, 32px); text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+    .game:hover, .game:focus-visible { background: var(--tint); border-color: var(--accent); }
+    .name { font: 600 1.8rem/1.1 "Baskervville", Georgia, serif; }
+    .arrow { color: var(--accent); }
+    .goal { grid-column: 1 / -1; color: var(--muted); line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></symbol>
+  </svg>
+  <header class="topbar"><div class="topbar-inner">
+    <h1>Puzzles</h1>
+    <button id="theme" class="icon-button" aria-label="Dark mode" title="Dark mode" aria-pressed="false">
+      <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+  </div></header>
+  <main>
+    <nav aria-label="Choose a puzzle">
+      <a class="game" href="./klotski/">
+        <span class="name">Klotski</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="goal">Guide the red square to the exit.</span>
+      </a>
+      <a class="game" href="./fifteen_puzzle/">
+        <span class="name">Fifteen Puzzle</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="goal">Slide the tiles into order from 1 to 15.</span>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en" data-legacy-theme-key="klotski-theme">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f2e9">
+  <meta name="description" content="Guide the red square to the exit.">
+  <title>Klotski</title>
+  <link rel="icon" href="./assets/tavola.svg" type="image/svg+xml">
+  <!-- shared theme -->
+<script>
+// Run in the document head so a saved preference applies before the board is painted.
+(() => {
+  const key = 'puzzles-theme';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const root = document.documentElement;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+
+  function valid(value) {
+    return value === 'light' || value === 'dark' ? value : null;
+  }
+
+  function readLocal(name) {
+    try { return valid(localStorage.getItem(name)); } catch { return null; }
+  }
+
+  function readShared() {
+    // Cookies follow the hostname across the two local servers' different ports.
+    try {
+      const prefix = key + '=';
+      const cookie = document.cookie.split('; ').find(entry => entry.startsWith(prefix));
+      const theme = valid(cookie?.slice(prefix.length));
+      if (theme) return theme;
+    } catch { /* Storage can be restricted by the browser. */ }
+    return readLocal(key);
+  }
+
+  function remember(value) {
+    try { document.cookie = key + '=' + value + '; Path=/; Max-Age=31536000; SameSite=Lax'; } catch {}
+    try { localStorage.setItem(key, value); } catch {}
+  }
+
+  let choice = readShared();
+  if (!choice) {
+    choice = readLocal(root.dataset.legacyThemeKey);
+    if (choice) remember(choice);
+  }
+
+  function render() {
+    const dark = choice === 'dark' || (!choice && system.matches);
+    root.dataset.theme = dark ? 'dark' : 'light';
+    themeColor.content = dark ? '#211e1a' : '#f6f2e9';
+    const button = document.getElementById('theme');
+    if (button) {
+      button.setAttribute('aria-pressed', String(dark));
+      button.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+    }
+  }
+
+  function refresh() {
+    choice = readShared() ?? choice;
+    render();
+  }
+
+  render();
+  document.addEventListener('DOMContentLoaded', () => {
+    refresh();
+    document.getElementById('theme').addEventListener('click', () => {
+      choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      remember(choice);
+      render();
+    });
+  });
+  system.addEventListener('change', refresh);
+  window.addEventListener('storage', event => { if (event.key === key || event.key === null) refresh(); });
+  window.cookieStore?.addEventListener('change', refresh);
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('focus', refresh);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+})();
+</script>
+  <!-- /shared theme -->
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.7c0 1.8-2.5 2-2.5 3.8"/><path d="M12 16.8h.01"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14a8.8 8.8 0 0 1-10.6-10.6A9 9 0 1 0 20.5 14Z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.5 5.2v5.2h5.2"/><path d="M4.6 9.2a8 8 0 1 1-.2 6.1"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 5.2v5h5"/><path d="M4 9.8a8.3 8.3 0 1 1 .4 6.2"/><path d="M12 7v5.5l3.5 2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol>
+  </defs></svg>
+  <header class="topbar"><div class="topbar-inner">
+    <div class="brand"><img src="./assets/tavola.svg" alt="" width="34" height="34"><h1>Klotski</h1></div>
+    <!-- shared navigation -->
+    <div class="topbar-actions">
+      <button id="theme" class="icon-button" data-label="darkMode" aria-pressed="false" aria-label="Dark mode" title="Dark mode">
+        <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <div class="language-control">
+        <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+        <select id="language" data-label="language" aria-label="Language" title="Language">
+          <option value="it" lang="it">Italiano</option>
+          <option value="en" lang="en" selected>English</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="es" lang="es">Español</option>
+          <option value="de" lang="de">Deutsch</option>
+        </select>
+        <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </div>
+      <button id="help" class="help-button" data-label="help" aria-label="How to play" title="How to play">
+        <svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span data-copy="help">How to play</span>
+      </button>
+    </div>
+    <!-- /shared navigation -->
+  </div></header>
+  <main>
+    <div class="workspace">
+      <div class="table-card">
+        <div class="stage">
+          <div class="table-area">
+            <div class="assembly">
+              <div class="columns" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+              <div class="rows" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+              <div class="wood-frame">
+                <div id="board" class="board" role="group" data-label="boardLabel" aria-label="Klotski board, four columns and five rows"></div>
+                <div class="gate" aria-hidden="true"></div>
+              </div>
+              <div class="exit"><svg class="icon"><use href="#i-down"/></svg><span data-copy="exit">Exit</span></div>
+            </div>
+          </div>
+          <div class="corners" aria-hidden="true"><i></i><i></i></div>
+        </div>
+        <div class="board-foot" id="board-foot">
+          <p id="objective">Guide the <strong>red square</strong> to the exit.</p>
+          <span class="blocked-hint" data-copy="blocked">This block is stuck. Choose another block.</span>
+        </div>
+        <div class="review-foot" id="review-foot" hidden><span id="review-label"></span><button class="text-btn" id="return-game">Back to game</button></div>
+      </div>
+      <aside class="side" data-label="game" aria-label="Game">
+        <section class="counter-card" aria-labelledby="counter-heading">
+          <div class="count-label" id="counter-heading" data-copy="total">Moves</div>
+          <div class="counter-content">
+            <output id="count" data-label="total" aria-label="Moves">000</output>
+            <svg class="blocks-art" aria-hidden="true" viewBox="0 0 156 92" fill="none">
+              <g stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">
+                <path d="m9 61 24-13 25 13-25 14z" stroke-dasharray="3 4"/>
+                <path d="m38 41 25-14 25 14-25 14z" fill="var(--wood-top)"/><path d="m38 41 25 14v15L38 56z" fill="var(--wood-front)"/><path d="m63 55 25-14v15L63 70z" fill="var(--wood-side)"/>
+                <path d="m68 24 23-13 24 13-24 13z" fill="var(--wood-top)"/><path d="m68 24 23 13v15L68 39z" fill="var(--wood-front)"/><path d="m91 37 24-13v15L91 52z" fill="var(--wood-side)"/>
+                <ellipse cx="91.5" cy="24" rx="4.3" ry="2.4" fill="var(--wood-side)"/>
+                <path d="m71 64 24-13 24 13-24 14z" fill="var(--wood-top)"/><path d="m71 64 24 14v12L71 76z" fill="var(--wood-front)"/><path d="m95 78 24-14v12L95 90z" fill="var(--wood-side)"/>
+                <path d="m103 48 22-12 22 12-22 12z" stroke-dasharray="3 4"/>
+                <path d="m20 44 12-6m94 34 9-5" opacity=".65"/>
+              </g>
+            </svg>
+          </div>
+          <button id="open-history" class="icon-button" data-label="history" aria-label="Move history"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></button>
+          <button id="restart" class="primary-button reset-button"><svg class="icon"><use href="#i-reset"/></svg><span data-copy="restart">Restart</span></button>
+        </section>
+        <section id="history-card" class="history-card" aria-labelledby="history-heading">
+          <h2 id="history-heading"><svg class="icon"><use href="#i-history"/></svg><span data-copy="history">Move history</span></h2>
+          <div id="history-empty" class="empty">
+            <div class="empty-icon"><svg class="icon"><use href="#i-history"/></svg></div>
+            <strong data-copy="empty">No moves yet</strong>
+          </div>
+          <ol id="history" class="history" reversed hidden></ol>
+        </section>
+      </aside>
+    </div>
+    <div class="sr-only" aria-live="polite" id="announcement"></div>
+  </main>
+  <dialog id="history-dialog" aria-labelledby="history-heading">
+    <button class="close" id="close-history" data-label="close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+  </dialog>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-body"><button class="close" id="close" data-label="close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <div id="dialog-content"></div>
+    </div>
+  </dialog>
+</body>
+</html>
