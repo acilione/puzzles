@@ -18,7 +18,8 @@ interface Messages {
   empty: string;
   initial: string;
   reviewInitial: string;
-  back: string;
+  older: string;
+  newer: string;
   solved: string;
   again: string;
   close: string;
@@ -39,7 +40,6 @@ interface Messages {
   directions: Record<Direction, string>;
   moveCount: (n: number) => string;
   moveNumber: (n: number) => string;
-  reviewing: (n: number, total: number) => string;
   moveOption: (name: string, dir: string, n: number) => string;
 }
 
@@ -50,7 +50,7 @@ export const catalogs = {
     help: 'Come si gioca', boardLabel: 'Tavoliere Klotski, quattro colonne e cinque righe', exit: 'Uscita',
     blocked: 'Pezzo bloccato. Scegli un altro blocco.', blockedDirection: 'Direzione bloccata.',
     game: 'Partita', total: 'Mosse', restart: 'Ricomincia', history: 'Storico mosse', empty: 'Nessuna mossa',
-    initial: 'Posizione iniziale', reviewInitial: 'Rivedi la posizione iniziale', back: 'Torna alla partita', solved: 'Rompicapo risolto', again: 'Gioca ancora', close: 'Chiudi',
+    initial: 'Posizione iniziale', reviewInitial: 'Rivedi la posizione iniziale', older: 'Mosse precedenti', newer: 'Mosse successive', solved: 'Rompicapo risolto', again: 'Gioca ancora', close: 'Chiudi',
     rulesIntro: 'Nel classico schema cinese <em>Heng Dao Li Ma</em>, il quadrato rosso rappresenta Cao Cao. Per liberarlo, portalo sulle due caselle centrali del bordo inferiore.',
     rules: [
       'Fai scorrere un solo blocco alla volta, in orizzontale o in verticale, nello spazio libero. I pezzi mantengono il loro orientamento.',
@@ -65,7 +65,7 @@ export const catalogs = {
     shapes: {goal:'quadrato rosso',vertical:'rettangolo verticale',horizontal:'rettangolo orizzontale',square:'quadrato piccolo'},
     directions: {up:'in alto',down:'in basso',left:'a sinistra',right:'a destra'},
     moveCount: n => n === 1 ? '1 mossa' : `${n} mosse`, moveNumber: n => `Mossa ${n}`,
-    reviewing: (n, total) => `Mossa ${n} di ${total}`, moveOption: (name, dir, n) => `Sposta ${name} ${dir} di ${n} ${n === 1 ? 'casella' : 'caselle'}`
+    moveOption: (name, dir, n) => `Sposta ${name} ${dir} di ${n} ${n === 1 ? 'casella' : 'caselle'}`
   },
   en: {
     language: 'Language', darkMode: 'Dark mode', otherPuzzles: 'Other puzzles', description: 'Guide the red square to the exit.',
@@ -73,7 +73,7 @@ export const catalogs = {
     help: 'How to play', boardLabel: 'Klotski board, four columns and five rows', exit: 'Exit',
     blocked: 'This block is stuck. Choose another block.', blockedDirection: 'That direction is blocked.',
     game: 'Game', total: 'Moves', restart: 'Restart', history: 'Move history', empty: 'No moves yet',
-    initial: 'Starting position', reviewInitial: 'Review the starting position', back: 'Back to game', solved: 'Puzzle solved', again: 'Play again', close: 'Close',
+    initial: 'Starting position', reviewInitial: 'Review the starting position', older: 'Older moves', newer: 'Newer moves', solved: 'Puzzle solved', again: 'Play again', close: 'Close',
     rulesIntro: 'In the classic Chinese layout <em>Heng Dao Li Ma</em>, the red square represents Cao Cao. To free him, slide it onto the two middle squares along the bottom edge.',
     rules: [
       'Slide one block at a time into free space, horizontally or vertically. Blocks keep their orientation.',
@@ -88,7 +88,7 @@ export const catalogs = {
     shapes: {goal:'red square',vertical:'vertical rectangle',horizontal:'horizontal rectangle',square:'small square'},
     directions: {up:'up',down:'down',left:'left',right:'right'},
     moveCount: n => n === 1 ? '1 move' : `${n} moves`, moveNumber: n => `Move ${n}`,
-    reviewing: (n, total) => `Move ${n} of ${total}`, moveOption: (name, dir, n) => `Move ${name} ${dir} by ${n} ${n === 1 ? 'square' : 'squares'}`
+    moveOption: (name, dir, n) => `Move ${name} ${dir} by ${n} ${n === 1 ? 'square' : 'squares'}`
   },
   fr: {
     language: 'Langue', darkMode: 'Mode sombre', otherPuzzles: 'Autres puzzles', description: 'Amenez le carré rouge à la sortie.',
@@ -96,7 +96,7 @@ export const catalogs = {
     help: 'Règles du jeu', boardLabel: 'Plateau de Klotski, quatre colonnes et cinq rangées', exit: 'Sortie',
     blocked: 'Ce bloc est coincé. Choisissez-en un autre.', blockedDirection: 'Cette direction est bloquée.',
     game: 'Partie', total: 'Coups', restart: 'Recommencer', history: 'Historique des coups', empty: 'Aucun coup joué',
-    initial: 'Position de départ', reviewInitial: 'Revoir la position de départ', back: 'Revenir à la partie', solved: 'Casse-tête résolu', again: 'Rejouer', close: 'Fermer',
+    initial: 'Position de départ', reviewInitial: 'Revoir la position de départ', older: 'Coups précédents', newer: 'Coups suivants', solved: 'Casse-tête résolu', again: 'Rejouer', close: 'Fermer',
     rulesIntro: 'Dans la disposition chinoise classique <em>Heng Dao Li Ma</em>, le carré rouge représente Cao Cao. Pour le libérer, amenez-le sur les deux cases centrales du bord inférieur.',
     rules: [
       'Faites glisser un seul bloc à la fois dans un espace libre, à l’horizontale ou à la verticale. Les blocs gardent leur orientation.',
@@ -111,7 +111,7 @@ export const catalogs = {
     shapes: {goal:'carré rouge',vertical:'rectangle vertical',horizontal:'rectangle horizontal',square:'petit carré'},
     directions: {up:'vers le haut',down:'vers le bas',left:'vers la gauche',right:'vers la droite'},
     moveCount: n => n === 1 ? '1 coup' : `${n} coups`, moveNumber: n => `Coup ${n}`,
-    reviewing: (n, total) => `Coup ${n} sur ${total}`, moveOption: (name, dir, n) => `Déplacer ${name} ${dir} de ${n} ${n === 1 ? 'case' : 'cases'}`
+    moveOption: (name, dir, n) => `Déplacer ${name} ${dir} de ${n} ${n === 1 ? 'case' : 'cases'}`
   },
   es: {
     language: 'Idioma', darkMode: 'Modo oscuro', otherPuzzles: 'Otros puzles', description: 'Lleva el cuadrado rojo a la salida.',
@@ -119,7 +119,7 @@ export const catalogs = {
     help: 'Cómo jugar', boardLabel: 'Tablero de Klotski, cuatro columnas y cinco filas', exit: 'Salida',
     blocked: 'Este bloque está atascado. Elige otro.', blockedDirection: 'Esa dirección está bloqueada.',
     game: 'Partida', total: 'Movimientos', restart: 'Reiniciar', history: 'Historial de movimientos', empty: 'Aún no hay movimientos',
-    initial: 'Posición inicial', reviewInitial: 'Ver la posición inicial', back: 'Volver a la partida', solved: 'Puzle resuelto', again: 'Volver a jugar', close: 'Cerrar',
+    initial: 'Posición inicial', reviewInitial: 'Ver la posición inicial', older: 'Movimientos anteriores', newer: 'Movimientos siguientes', solved: 'Puzle resuelto', again: 'Volver a jugar', close: 'Cerrar',
     rulesIntro: 'En la disposición clásica china <em>Heng Dao Li Ma</em>, el cuadrado rojo representa a Cao Cao. Para liberarlo, llévalo hasta las dos casillas centrales del borde inferior.',
     rules: [
       'Desliza un solo bloque cada vez hacia un espacio libre, en horizontal o en vertical. Los bloques conservan su orientación.',
@@ -134,7 +134,7 @@ export const catalogs = {
     shapes: {goal:'cuadrado rojo',vertical:'rectángulo vertical',horizontal:'rectángulo horizontal',square:'cuadrado pequeño'},
     directions: {up:'hacia arriba',down:'hacia abajo',left:'a la izquierda',right:'a la derecha'},
     moveCount: n => n === 1 ? '1 movimiento' : `${n} movimientos`, moveNumber: n => `Movimiento ${n}`,
-    reviewing: (n, total) => `Movimiento ${n} de ${total}`, moveOption: (name, dir, n) => `Mover ${name} ${dir}: ${n} ${n === 1 ? 'casilla' : 'casillas'}`
+    moveOption: (name, dir, n) => `Mover ${name} ${dir}: ${n} ${n === 1 ? 'casilla' : 'casillas'}`
   },
   de: {
     language: 'Sprache', darkMode: 'Dunkelmodus', otherPuzzles: 'Weitere Rätsel', description: 'Bringe das rote Quadrat zum Ausgang.',
@@ -142,7 +142,7 @@ export const catalogs = {
     help: 'Spielregeln', boardLabel: 'Klotski-Spielbrett mit vier Spalten und fünf Reihen', exit: 'Ausgang',
     blocked: 'Dieser Block sitzt fest. Wähle einen anderen.', blockedDirection: 'Diese Richtung ist blockiert.',
     game: 'Partie', total: 'Züge', restart: 'Neu starten', history: 'Zugverlauf', empty: 'Noch keine Züge',
-    initial: 'Startposition', reviewInitial: 'Startposition ansehen', back: 'Zurück zur Partie', solved: 'Rätsel gelöst', again: 'Erneut spielen', close: 'Schließen',
+    initial: 'Startposition', reviewInitial: 'Startposition ansehen', older: 'Frühere Züge', newer: 'Spätere Züge', solved: 'Rätsel gelöst', again: 'Erneut spielen', close: 'Schließen',
     rulesIntro: 'In der klassischen chinesischen Anordnung <em>Heng Dao Li Ma</em> stellt das rote Quadrat Cao Cao dar. Befreie ihn, indem du es auf die beiden mittleren Felder am unteren Rand schiebst.',
     rules: [
       'Schiebe jeweils einen Block waagerecht oder senkrecht auf freie Felder. Die Blöcke behalten ihre Ausrichtung.',
@@ -157,7 +157,7 @@ export const catalogs = {
     shapes: {goal:'rotes Quadrat',vertical:'senkrechtes Rechteck',horizontal:'waagerechtes Rechteck',square:'kleines Quadrat'},
     directions: {up:'nach oben',down:'nach unten',left:'nach links',right:'nach rechts'},
     moveCount: n => n === 1 ? '1 Zug' : `${n} Züge`, moveNumber: n => `Zug ${n}`,
-    reviewing: (n, total) => `Zug ${n} von ${total}`, moveOption: (name, dir, n) => `${name} um ${n} ${n === 1 ? 'Feld' : 'Felder'} ${dir} verschieben`
+    moveOption: (name, dir, n) => `${name} um ${n} ${n === 1 ? 'Feld' : 'Felder'} ${dir} verschieben`
   }
 } satisfies Record<string, Messages>;
 

@@ -1,0 +1,57 @@
+// Only the last block changes during play. The main key holds that tail and
+// the number of complete blocks, or the original save format for short games.
+const blockSize = 128;
+
+export class MoveStore {
+  private readonly key: string;
+  private blocks = 0;
+
+  constructor(key: string) {
+    this.key = key;
+    // Another tab can replace the game or undo past a block boundary.
+    // Rebuild our own prefix on the next save in that case.
+    globalThis.addEventListener?.('storage', event => {
+      if (event.key === null || event.key === key || event.key.startsWith(key + ':')) this.blocks = 0;
+    });
+  }
+
+  read(): unknown {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.key) ?? 'null');
+      if (!saved || !Object.hasOwn(saved, 'blocks')) return saved;
+      const { blocks, moves, start } = saved;
+      if (!Number.isSafeInteger(blocks) || blocks < 1 || blocks > localStorage.length ||
+          !Array.isArray(moves) || moves.length > blockSize) return null;
+      const all: unknown[] = [];
+      for (let i = 0; i < blocks; i++) {
+        const block = JSON.parse(localStorage.getItem(this.key + ':' + i) ?? 'null');
+        if (!Array.isArray(block) || block.length !== blockSize) return null;
+        all.push(...block);
+      }
+      this.blocks = blocks;
+      all.push(...moves);
+      return start === undefined ? all : { start, moves: all };
+    } catch { return null; }
+  }
+
+  // Call with the same game's stack after appending, undoing or clearing it.
+  save(moves: readonly unknown[], start?: readonly number[]) {
+    try {
+      const blocks = Math.floor(moves.length / blockSize);
+      // Remember each successful write even if a later one hits the quota.
+      // The old save stays readable until the main key is updated.
+      while (this.blocks < blocks) {
+        const i = this.blocks;
+        const block = moves.slice(i * blockSize, (i + 1) * blockSize);
+        localStorage.setItem(this.key + ':' + i, JSON.stringify(block));
+        this.blocks++;
+      }
+      const tail = moves.slice(blocks * blockSize);
+      const saved = blocks ? { blocks, start, moves: tail } : start ? { start, moves: tail } : tail;
+      localStorage.setItem(this.key, JSON.stringify(saved));
+      const previous = this.blocks;
+      this.blocks = blocks;
+      for (let i = blocks; i < previous; i++) localStorage.removeItem(this.key + ':' + i);
+    } catch { /* Continue in memory if storage is unavailable or full. */ }
+  }
+}

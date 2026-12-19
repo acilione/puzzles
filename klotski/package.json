@@ -6,11 +6,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "node ../shared/sync.mjs klotski && tsc",
     "test": "npm run build && node --test",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../shared/sync.mjs klotski && tsc --noEmit",
     "start": "node local-server.mjs",
-    "watch": "tsc --watch"
+    "watch": "node ../shared/sync.mjs klotski && tsc --watch"
   },
   "devDependencies": {
     "typescript": "5.9.3"

@@ -62,6 +62,30 @@ button:disabled { cursor: default; }
 .primary-button .icon, .secondary-button .icon { width: 16px; height: 16px; }
 dialog::backdrop { background: #231b1680; backdrop-filter: blur(3px); }
 
+.move-actions, .review-heading, .review-navigation {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.move-actions .icon-button, .review-navigation .icon-button { flex: none; }
+.move-actions #undo { flex: 1; padding-inline: 8px; }
+.icon-button:disabled { opacity: .48; }
+#review-controls { grid-column: 1 / -1; min-width: 0; }
+:is(.controls, .counter-card):has(> #review-controls:not([hidden])) > :is(.score, .move-actions, .primary-button) { display: none; }
+.review-heading {
+  justify-content: space-between; font-size: .88rem; font-weight: 600;
+  line-height: 1.25; min-height: 34px; margin-bottom: 4px;
+}
+#return-game {
+  border: 0; background: transparent; padding: 5px 0; color: var(--accent);
+  text-decoration: underline; text-underline-offset: 3px; text-align: right;
+}
+#review-step { flex: 1; min-width: 0; margin: 0; height: 38px; accent-color: var(--accent); cursor: pointer; }
+#review-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 6px; }
+@media (max-width: 480px) {
+  .move-actions { gap: 6px; }
+  .move-actions #undo { flex: none; width: 42px; padding: 0; border-radius: 24px; }
+  .move-actions #undo span { display: none; }
+}
+
 @media (max-width: 660px) {
   .topbar-inner { width: calc(100% - 20px); min-height: 55px; }
   .topbar h1 { font-size: 1.8rem; }

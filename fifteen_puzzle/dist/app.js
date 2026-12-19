@@ -1,4 +1,6 @@
-import { isSolved, neighbours, newGame, restore, size, slide } from './game.js';
+import { isSolved, neighbours, newGame, restore, size } from './game.js';
+import { MoveStore } from './shared/move-store.js';
+import { createReview } from './shared/review.js';
 import { catalogs, initialLanguage, isLanguage, saveLanguage } from './languages.js';
 function $(id) {
     const element = document.getElementById(id);
@@ -6,7 +8,8 @@ function $(id) {
         throw new Error('Elemento mancante: ' + id);
     return element;
 }
-const storageKey = 'fifteen-puzzle-game-v1';
+const store = new MoveStore('fifteen-puzzle-game-v1');
+const review = createReview(render);
 const board = $('board');
 const objective = $('objective');
 const languagePicker = $('language');
@@ -16,53 +19,37 @@ const help = $('help-dialog');
 const confirmation = $('new-dialog');
 const undo = $('undo');
 const tiles = new Map();
-function loadGame() {
-    try {
-        const saved = restore(JSON.parse(localStorage.getItem(storageKey) ?? 'null'));
-        if (saved)
-            return saved;
-    }
-    catch { /* Storage is optional. */ }
-    return newGame();
-}
-let game = loadGame();
+let game = restore(store.read()) ?? newGame();
 function persist() {
-    try {
-        localStorage.setItem(storageKey, JSON.stringify({ start: game.start, moves: game.moves }));
-    }
-    catch { /* Play can continue without storage. */ }
+    store.save(game.moves, game.start);
 }
 function position(button, x, y) {
     button.style.setProperty('--x', String(x));
     button.style.setProperty('--y', String(y));
 }
 function render() {
-    const won = isSolved(game.board);
-    const available = neighbours(game.board.indexOf(0));
-    game.board.forEach((value, index) => {
+    const count = game.moves.length;
+    review.update(count);
+    const current = game.position(review.step);
+    const won = isSolved(current);
+    const available = neighbours(current.indexOf(0));
+    current.forEach((value, index) => {
         if (!value)
             return;
         const button = tiles.get(value);
         const x = index % size, y = Math.floor(index / size);
         position(button, x, y);
-        const movable = !won && available.includes(index);
+        const movable = review.step === null && !won && available.includes(index);
         button.setAttribute('aria-disabled', String(!movable));
         button.setAttribute('aria-label', copy.tileLabel(value, y + 1, x + 1));
         button.tabIndex = movable ? 0 : -1;
     });
-    const count = game.moves.length;
     $('count').textContent = String(count);
     objective.textContent = won ? copy.victory(count) : copy.objective;
-    undo.disabled = !count;
 }
 function move(value) {
-    if (isSolved(game.board))
+    if (review.step !== null || !game.play(value))
         return;
-    const next = slide(game.board, value);
-    if (!next)
-        return;
-    game.board = next;
-    game.moves.push(value);
     render();
     persist();
 }
@@ -143,7 +130,7 @@ document.addEventListener('keydown', e => {
         cancelDrag();
         return;
     }
-    if (help.open || confirmation.open || drag || e.altKey || e.ctrlKey || e.metaKey)
+    if (review.step !== null || help.open || confirmation.open || drag || e.altKey || e.ctrlKey || e.metaKey)
         return;
     if (e.target !== document.body && !(e.target instanceof Element && board.contains(e.target)))
         return;
@@ -160,14 +147,19 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('resize', cancelDrag);
 window.addEventListener('blur', cancelDrag);
+$('open-history').addEventListener('click', () => {
+    cancelDrag();
+    review.show(game.moves.length - 1);
+});
 undo.addEventListener('click', () => {
     cancelDrag();
-    const value = game.moves.pop();
+    const value = game.undo();
     if (value === undefined)
         return;
-    game.board = slide(game.board, value);
     render();
     persist();
+    if (undo.disabled)
+        tiles.get(value).focus({ preventScroll: true });
 });
 function deal() {
     cancelDrag();
@@ -189,6 +181,7 @@ confirmation.addEventListener('close', () => { if (confirmation.returnValue === 
 $('help').addEventListener('click', () => { cancelDrag(); help.showModal(); });
 function applyLanguage(language) {
     cancelDrag();
+    review.translate(language);
     copy = catalogs[language];
     document.documentElement.lang = language;
     document.title = copy.title;

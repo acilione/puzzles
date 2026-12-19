@@ -91,7 +91,6 @@
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14a8.8 8.8 0 0 1-10.6-10.6A9 9 0 1 0 20.5 14Z"/></symbol>
     <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h2c5 0 7 12 12 12h4m-3-3 3 3-3 3M3 18h2c2 0 4-2 5-4m4-5c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
-    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12"/></symbol>
   </defs></svg>
   <header class="topbar"><div class="topbar-inner">
     <h1 data-copy="title">15 Puzzle</h1>
@@ -126,7 +125,27 @@
       <p id="objective" aria-live="polite">Arrange the tiles from 1 to 15, leaving the bottom-right corner empty.</p>
       <div class="controls">
         <div class="score"><span data-copy="moves">Moves</span><output id="count" data-label="moves" aria-label="Moves">0</output></div>
-        <button class="secondary-button" id="undo" data-label="undo" aria-label="Undo" title="Undo" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg><span data-copy="undo">Undo</span></button>
+        <!-- shared history -->
+        <div class="move-actions">
+          <button id="open-history" class="icon-button" aria-label="Move history" title="Move history" disabled>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5.2v5h5"/><path d="M4 9.8a8.3 8.3 0 1 1 .4 6.2"/><path d="M12 7v5.5l3.5 2"/></svg>
+          </button>
+          <button id="undo" class="secondary-button" aria-label="Undo" title="Undo" disabled>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12"/></svg><span>Undo</span>
+          </button>
+        </div>
+        <div id="review-controls" hidden>
+          <div class="review-heading">
+            <output id="review-label" for="review-step"></output>
+            <button id="return-game">Back to game</button>
+          </div>
+          <div class="review-navigation">
+            <button id="previous-move" class="icon-button" aria-label="Previous move"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+            <input id="review-step" type="range" min="0" aria-label="Move history">
+            <button id="next-move" class="icon-button" aria-label="Next move"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <!-- /shared history -->
         <button class="primary-button" id="new-game"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg><span data-copy="newGame">New game</span></button>
       </div>
     </section>

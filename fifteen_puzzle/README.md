@@ -6,4 +6,4 @@ To play locally, open this folder in a terminal and run `npm start` with Node.js
 
 The rules and controls are implemented in `src/`. Run `npm ci` to install the compiler and `npm test` to rebuild the TypeScript and run the game tests. Edit the game-specific HTML, CSS, and graphical assets in `dist/`.
 
-Both games share their palette, buttons, navigation bar, and theme preference. Edit these in `shared/` at the repository root and run `node shared/sync.mjs` there to update the standalone sites.
+All three games share their controls, move history navigation, saved game storage, and theme. Edit these in [shared](../shared/) and run `npm test` in each game to rebuild the standalone sites.

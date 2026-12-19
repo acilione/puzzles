@@ -6,4 +6,4 @@ Select a peg and then a marked hole with a mouse or touch. With a keyboard, Tab 
 
 Run `npm start` in this directory with Node.js 24 or later. [Open the local game](http://127.0.0.1:8082/)
 
-The standalone site is in `dist/`. Run `npm ci` and `npm test` to compile the TypeScript in `src/` and check the rules. After editing the collection controls in `shared/`, run `node shared/sync.mjs` from the repository root.
+The standalone site is in `dist/`. Run `npm ci` and `npm test` to compile the TypeScript in `src/` and check the rules. After editing the collection controls in [shared](../shared/), run `npm test` in each game to rebuild the standalone sites.

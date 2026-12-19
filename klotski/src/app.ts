@@ -3,6 +3,9 @@ import type { BoardState, Direction, Move } from './game.js';
 import { catalogs, initialLanguage, isLanguage, saveLanguage } from './languages.js';
 import type { Language, TextKey } from './languages.js';
 import { DragPath } from './drag.js';
+import { MoveHistory } from './shared/move-history.js';
+import { MoveStore } from './shared/move-store.js';
+import { createReview } from './shared/review.js';
 
 interface DragState {
   id: number;
@@ -23,57 +26,47 @@ function $<T extends HTMLElement = HTMLElement>(id: string): T {
 }
 const board=$('board'), dialog=$<HTMLDialogElement>('dialog');
 const historyDialog = $<HTMLDialogElement>('history-dialog');
-const key='tavola-klotski-classico-v1';
+const store = new MoveStore('tavola-klotski-classico-v1');
+const review = createReview(render);
+const undo = $<HTMLButtonElement>('undo');
 const languagePicker = $<HTMLSelectElement>('language');
 const startingLanguage = initialLanguage();
 let copy = catalogs[startingLanguage];
 const pieceName = (id: number) => copy.pieces[pieces[id].type];
 const arrows: Partial<Record<string, Direction>> = {ArrowDown:'down',ArrowUp:'up',ArrowLeft:'left',ArrowRight:'right'};
 const stamp='<svg class="emblem" aria-hidden="true" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m26 2 24 24-24 24L2 26z"/><path d="m26 8 18 18-18 18L8 26z"/><path d="m26 15 9 11-9 11-9-11z"/><path d="m26 21 4 5-4 5-4-5z" fill="currentColor" stroke="none"/></svg>';
-let moves: Move[] = [];
-let states: BoardState[] = [initial()];
-let reviewing: number | null = null;
+const game = new MoveHistory(initial(), slide);
+const moves = game.moves;
 let selected: number | null = null;
 let drag: DragState | null = null;
 const buttons: HTMLButtonElement[] = [];
 
-function latestState(): BoardState { return states[states.length-1]; }
-
 function restore() {
-  try {
-    const saved: unknown=JSON.parse(localStorage.getItem(key) || '[]');
-    if (!Array.isArray(saved)) return;
-    for (const move of saved) {
-      if (!isMove(move)) break;
-      const next=slide(latestState(),move);
-      if (!next) break;
-      moves.push(move); states.push(next);
-    }
-  } catch { /* The game also works when storage is unavailable. */ }
+  const saved = store.read();
+  if (!Array.isArray(saved)) return;
+  for (const move of saved) {
+    if (!isMove(move) || !game.play(move)) break;
+  }
+  // Split long saves from older versions once, before the first move.
+  if (moves.length) store.save(moves);
 }
-function persist() {
-  try { localStorage.setItem(key,JSON.stringify(moves)); } catch {}
-}
-function activeState(): BoardState { return states[reviewing ?? moves.length]; }
+function activeState(): BoardState { return game.position(review.step); }
 function announce(message: string) { $('announcement').textContent=message; }
 function formatCount(n: number) { return String(n).padStart(3,'0'); }
 
 function commit(path: readonly Move[]) {
-  if (reviewing !== null || drag || !path.length) return;
-  let state = latestState();
-  const nextStates: BoardState[] = [];
+  if (review.step !== null || drag || !path.length) return;
+  const before = moves.length;
   for (const move of path) {
-    const next = slide(state, move);
-    if (!next) return;
-    nextStates.push(next);
-    state = next;
+    if (!game.play(move)) {
+      while (moves.length > before) game.undo();
+      return;
+    }
   }
+  const state = game.board;
   const { id, dir } = path[path.length - 1];
-  moves.push(...path);
-  states.push(...nextStates);
   selected = id;
-  persist(); render();
-  $('history').scrollTop = 0;
+  saveAndRender();
   announce(copy.moveNumber(moves.length)+'. '+pieceName(id)+', '+copy.directions[dir]+', '+coordinate(state[id])+'.');
   if (won(state)) showDialog('win');
 }
@@ -81,7 +74,7 @@ function commit(path: readonly Move[]) {
 function clearOptions() { board.querySelectorAll('.move-option').forEach(el=>el.remove()); }
 function makeOptions() {
   clearOptions();
-  if (selected===null || reviewing!==null || won(activeState()) || drag?.moved) return;
+  if (selected===null || review.step!==null || won(activeState()) || drag?.moved) return;
   const state=activeState(), {x,y}=state[selected], {w,h}=pieces[selected];
   const pieceId = selected;
   for (const dir of directionKeys) {
@@ -115,7 +108,7 @@ function selectPiece(id: number | null, feedback = false) {
 
 function renderBoard() {
   const state=activeState();
-  const locked=reviewing!==null || won(state);
+  const locked=review.step!==null || won(state);
   buttons.forEach((btn,i)=>{
     const {x,y}=state[i];
     btn.style.setProperty('--x',String(x)); btn.style.setProperty('--y',String(y));
@@ -123,53 +116,118 @@ function renderBoard() {
     btn.setAttribute('aria-label',pieceName(i)+', '+copy.shapes[pieces[i].type]+', '+coordinate(state[i]));
   });
   selectPiece(locked ? null : selected);
-  const reviewMode=reviewing!==null, finished=won(state);
-  $('board-foot').hidden=reviewMode || finished;
-  $('review-foot').hidden=!reviewMode && !finished;
-  $('review-label').textContent=reviewing!==null ? (reviewing===0 ? copy.initial : copy.reviewing(reviewing,moves.length)) : copy.solved;
-  $('return-game').textContent=reviewMode ? copy.back : copy.again;
+  const finished = review.step === null && won(state);
+  $('board-foot').hidden=finished;
+  $('review-foot').hidden=!finished;
 }
 
-function review(step: number) {
-  cancelDrag(); reviewing=step; selected=null; render();
-  if (historyDialog.open) {
-    historyDialog.close();
-    $('return-game').focus({preventScroll:true});
+const list = $<HTMLOListElement>('history');
+const pageSize = 20;
+let page = 0;
+const compact = matchMedia('(max-width:660px) and (orientation:portrait), (max-width:519px)');
+
+function historyRow(i: number) {
+  const li = document.createElement('li'), btn = document.createElement('button');
+  li.value = i;
+  const num = document.createElement('span');
+  num.className = 'num';
+  num.textContent = formatCount(i);
+  btn.append(num);
+  btn.type = 'button';
+  if (i === 0) {
+    btn.append(copy.initial);
+    btn.setAttribute('aria-label', copy.reviewInitial);
+  } else {
+    const { id, dir } = moves[i-1];
+    const shape = document.createElement('i');
+    shape.className = 'shape ' + pieces[id].type;
+    shape.setAttribute('aria-hidden', 'true');
+    const loc = document.createElement('span');
+    loc.className = 'loc';
+    loc.textContent = coordinate(game.position(i-1)[id]) + ' → ' + coordinate(game.position(i)[id]);
+    btn.append(shape, pieceName(id), loc);
+    btn.setAttribute('aria-label', copy.moveNumber(i)+', '+pieceName(id)+', '+copy.directions[dir]+', '+loc.textContent);
   }
-  announce((step===0 ? copy.initial : copy.reviewing(step,moves.length))+'.');
+  btn.addEventListener('click', () => {
+    cancelDrag();
+    if (historyDialog.open) historyDialog.close();
+    review.show(i);
+  });
+  li.append(btn);
+  return li;
 }
+
 function renderHistory() {
-  const list=$('history');
-  const fragment=document.createDocumentFragment();
-  for (let i=moves.length; i>=0 && moves.length; i--) {
-    const li=document.createElement('li'), btn=document.createElement('button');
-    const num=document.createElement('span'); num.className='num'; num.textContent=formatCount(i);
-    btn.append(num); btn.type='button';
-    if (i===0) {
-      btn.append(copy.initial);
-      btn.setAttribute('aria-label',copy.reviewInitial);
-    } else {
-      const {id,dir}=moves[i-1];
-      const shape=document.createElement('i'); shape.className='shape '+pieces[id].type; shape.setAttribute('aria-hidden','true');
-      const loc=document.createElement('span');loc.className='loc';
-      loc.textContent=coordinate(states[i-1][id])+' → '+coordinate(states[i][id]);
-      btn.append(shape,document.createTextNode(pieceName(id)),loc);
-      btn.setAttribute('aria-label',copy.moveNumber(i)+', '+pieceName(id)+', '+copy.directions[dir]+', '+loc.textContent);
-    }
-    if (reviewing===i) btn.setAttribute('aria-current','step');
-    btn.addEventListener('click',()=>review(i));
-    li.append(btn);fragment.append(li);
+  if (compact.matches && !historyDialog.open) return;
+  const count = moves.length;
+  list.hidden = !count;
+  $('history-empty').hidden = Boolean(count);
+  $('history-pages').hidden = count < pageSize;
+  if (!count) {
+    list.replaceChildren();
+    return;
   }
-  list.replaceChildren(fragment);
-  list.hidden=!moves.length; $('history-empty').hidden=Boolean(moves.length);
+  const high = count - page * pageSize;
+  const low = Math.max(0, high - pageSize + 1);
+  $<HTMLButtonElement>('older').disabled = low === 0;
+  $<HTMLButtonElement>('newer').disabled = page === 0;
+  $('history-range').textContent = low + '–' + high;
+
+  // Keep overlapping rows. A single move or undo only adds one row.
+  const rows = list.getElementsByTagName('li');
+  while (rows.length && rows[0].value > high) rows[0].remove();
+  while (rows.length && rows[rows.length-1].value < low) rows[rows.length-1].remove();
+  for (let i = (rows[0]?.value ?? low - 1) + 1; i <= high; i++) list.prepend(historyRow(i));
+  for (let i = rows[rows.length-1].value - 1; i >= low; i--) list.append(historyRow(i));
+
+  list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  const step = review.step;
+  if (step !== null && step >= low && step <= high) {
+    const button = rows[high-step].firstElementChild!;
+    button.setAttribute('aria-current', 'step');
+    button.scrollIntoView({ block: 'nearest' });
+  } else list.scrollTop = 0;
 }
+
+function changePage(delta: number) {
+  page += delta;
+  renderHistory();
+}
+$('older').addEventListener('click', () => changePage(1));
+$('newer').addEventListener('click', () => changePage(-1));
+compact.addEventListener('change', renderHistory);
+
 function render() {
-  $('count').textContent=formatCount(moves.length);
-  renderBoard();renderHistory();
+  review.update(moves.length);
+  page = review.step === null ? 0 : Math.floor((moves.length - review.step) / pageSize);
+  $('count').textContent = formatCount(moves.length);
+  renderBoard();
+  renderHistory();
 }
+
+function saveAndRender() {
+  if (compact.matches && list.childElementCount) list.replaceChildren();
+  store.save(moves);
+  render();
+}
+
+undo.addEventListener('click', () => {
+  if (review.step !== null || !moves.length) return;
+  cancelDrag();
+  const { id } = game.undo()!;
+  selected = null;
+  saveAndRender();
+  announce(copy.currentGame + ', ' + copy.moveCount(moves.length) + '.');
+  if (undo.disabled) buttons[id].focus({ preventScroll: true });
+});
+
 function reset() {
-  cancelDrag(); moves=[];states=[initial()];reviewing=null;selected=null;
-  persist();render();dialog.close();announce(copy.newGame);
+  cancelDrag();
+  game.clear();
+  selected = null;
+  saveAndRender();
+  dialog.close();
+  announce(copy.newGame);
 }
 
 function cancelDrag() {
@@ -276,6 +334,7 @@ $('open-history').addEventListener('click', () => {
   cancelDrag(); makeOptions();
   historyDialog.append($('history-card'));
   historyDialog.showModal();
+  renderHistory();
 });
 $('close-history').addEventListener('click', () => historyDialog.close());
 historyDialog.addEventListener('click', e => { if (e.target === historyDialog) historyDialog.close(); });
@@ -289,11 +348,7 @@ dialog.addEventListener('click',e=>{
   if (e.target.closest('[data-action="reset"]')) reset();
   else if (e.target===dialog || e.target.closest('[data-action="close"]')) dialog.close();
 });
-$('return-game').addEventListener('click',()=>{
-  if (reviewing===null) { showDialog('reset');return; }
-  reviewing=null;selected=null;render();
-  announce(copy.currentGame+', '+copy.moveCount(moves.length)+'.');
-});
+$('play-again').addEventListener('click', () => showDialog('reset'));
 function applyLanguage(next: Language) {
   cancelDrag();
   const showBlocked = $('board-foot').classList.contains('blocked');
@@ -310,7 +365,8 @@ function applyLanguage(next: Language) {
     if (element.hasAttribute('title')) element.title = label;
   }
   $('objective').innerHTML = copy.objective;
-  $('open-history').title = copy.history;
+  review.translate(next);
+  list.replaceChildren();
   announce('');
   render();
   if (showBlocked && selected !== null) selectPiece(selected,true);

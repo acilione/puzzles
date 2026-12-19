@@ -1,3 +1,5 @@
+import { MoveHistory } from './shared/move-history.js';
+
 export const size = 4;
 const cellCount = size * size;
 export type Board = readonly number[];
@@ -55,27 +57,19 @@ function isPlayableBoard(value: unknown): value is Board {
   return parity % 2 === 1;
 }
 
-export interface Game {
-  start: Board;
-  board: Board;
-  moves: number[];
-}
+export type Game = MoveHistory<Board, number>;
 
-export function newGame(): Game {
-  const start = shuffle();
-  return { start, board: start, moves: [] };
+export function newGame(start = shuffle()): Game {
+  return new MoveHistory(start, (board, tile) => isSolved(board) ? null : slide(board, tile));
 }
 
 export function restore(value: unknown): Game | null {
   if (!value || typeof value !== 'object' || !('start' in value) || !('moves' in value)) return null;
   const { start, moves } = value;
   if (!isPlayableBoard(start) || isSolved(start) || !Array.isArray(moves)) return null;
-  let board = start;
+  const game = newGame(start);
   for (const tile of moves) {
-    if (isSolved(board)) return null;
-    const next = slide(board, tile);
-    if (!next) return null;
-    board = next;
+    if (!game.play(tile)) return null;
   }
-  return { start, board, moves: [...moves] };
+  return game;
 }

@@ -2,6 +2,8 @@ import { center, destinations, holes, jump, neighbour, newGame, outcome, restore
 import type { Game } from './game.js';
 import { catalogs, isLanguage } from './languages.js';
 import type { Language, TextKey } from './languages.js';
+import { MoveStore } from './shared/move-store.js';
+import { createReview } from './shared/review.js';
 
 const board = document.querySelector<HTMLElement>('#board')!;
 const undoButton = document.querySelector<HTMLButtonElement>('#undo')!;
@@ -10,7 +12,8 @@ const confirmation = document.querySelector<HTMLDialogElement>('#restart-dialog'
 const help = document.querySelector<HTMLDialogElement>('#help-dialog')!;
 const languagePicker = document.querySelector<HTMLSelectElement>('#language')!;
 const cells = new Map<number, HTMLButtonElement>();
-const gameKey = 'peg-solitaire-jumps-v1';
+const store = new MoveStore('peg-solitaire-jumps-v1');
+const review = createReview(render);
 const languageKey = 'peg-solitaire-language';
 
 function read(key: string) {
@@ -21,12 +24,7 @@ function save(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch { /* Continue playing in memory. */ }
 }
 
-function loadGame(): Game {
-  try { return restore(JSON.parse(read(gameKey) ?? 'null')) ?? newGame(); }
-  catch { return newGame(); }
-}
-
-let game = loadGame();
+let game = restore(store.read()) ?? newGame();
 let copy = catalogs.en;
 let selected: number | null = null;
 let activeCell = game.history.at(-1)?.to ?? center - size * 2;
@@ -38,35 +36,38 @@ function setActive(cell: number) {
 }
 
 function render() {
-  const state = outcome(game.pegs);
-  const targets = selected === null ? [] : destinations(game.pegs, selected);
+  review.update(game.history.length);
+  // A 33-hole board has at most 31 jumps.
+  const { pegs } = review.step === null ? game : restore(game.history.slice(0, review.step))!;
+  const state = outcome(pegs);
+  const targets = selected === null ? [] : destinations(pegs, selected);
   for (const [cell, button] of cells) {
-    const occupied = game.pegs.has(cell);
+    const occupied = pegs.has(cell);
     const target = targets.includes(cell);
     button.classList.toggle('peg', occupied);
     button.classList.toggle('target', target);
-    button.tabIndex = cell === activeCell ? 0 : -1;
+    button.tabIndex = review.step === null && cell === activeCell ? 0 : -1;
     if (occupied) button.setAttribute('aria-pressed', String(cell === selected));
     else button.removeAttribute('aria-pressed');
-    button.setAttribute('aria-disabled', String(state !== 'playing' || (!occupied && !target)));
+    button.setAttribute('aria-disabled', String(review.step !== null || state !== 'playing' || (!occupied && !target)));
     const kind = occupied ? copy.peg : target ? copy.target : copy.empty;
     button.setAttribute('aria-label', copy.cell(kind, Math.floor(cell / size) + 1, cell % size + 1));
   }
   let objective = state === 'playing' ? copy.objective : copy[state];
-  if (state === 'stuck' && game.pegs.size === 1) objective = copy.offCenter;
+  if (state === 'stuck' && pegs.size === 1) objective = copy.offCenter;
   const hint = state === 'stuck' ? copy.retry : state === 'won' ? '' :
     selected === null ? copy.pick : targets.length ? copy.choose : copy.blocked;
   document.getElementById('objective')!.textContent = objective;
-  document.getElementById('hint')!.textContent = hint;
-  document.getElementById('count')!.textContent = String(game.pegs.size);
-  undoButton.disabled = restart.disabled = game.history.length === 0;
+  document.getElementById('hint')!.textContent = review.step === null ? hint : copy.remaining + ' · ' + pegs.size;
+  document.getElementById('count')!.textContent = String(pegs.size);
+  restart.disabled = game.history.length === 0;
 }
 
 function updateGame(next: Game, cell: number) {
   game = next;
   selected = null;
   setActive(cell);
-  save(gameKey, JSON.stringify(game.history));
+  store.save(game.history);
   render();
 }
 
@@ -92,11 +93,11 @@ for (const cell of holes) {
   button.className = 'hole';
   button.style.gridRow = String(Math.floor(cell / size) + 1);
   button.style.gridColumn = String(cell % size + 1);
-  button.addEventListener('focus', () => setActive(cell));
+  button.addEventListener('focus', () => { if (review.step === null) setActive(cell); });
   button.addEventListener('click', () => activate(cell));
   button.addEventListener('keydown', event => {
     const direction = arrows[event.key];
-    if (!direction || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (review.step !== null || !direction || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     const next = neighbour(cell, ...direction);
     if (next !== undefined) cells.get(next)!.focus({ preventScroll: true });
@@ -105,6 +106,10 @@ for (const cell of holes) {
   board.append(button);
 }
 
+document.getElementById('open-history')!.addEventListener('click', () => {
+  selected = null;
+  review.show(game.history.length - 1);
+});
 undoButton.addEventListener('click', () => {
   const last = game.history.at(-1);
   if (!last) return;
@@ -123,6 +128,7 @@ confirmation.addEventListener('close', () => {
 document.getElementById('help')!.addEventListener('click', () => help.showModal());
 
 function applyLanguage(language: Language) {
+  review.translate(language);
   copy = catalogs[language];
   document.documentElement.lang = language;
   document.title = copy.title;

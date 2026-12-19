@@ -1,3 +1,4 @@
+import { MoveHistory } from './shared/move-history.js';
 export const size = 4;
 const cellCount = size * size;
 export function solvedBoard() {
@@ -55,9 +56,8 @@ function isPlayableBoard(value) {
     }
     return parity % 2 === 1;
 }
-export function newGame() {
-    const start = shuffle();
-    return { start, board: start, moves: [] };
+export function newGame(start = shuffle()) {
+    return new MoveHistory(start, (board, tile) => isSolved(board) ? null : slide(board, tile));
 }
 export function restore(value) {
     if (!value || typeof value !== 'object' || !('start' in value) || !('moves' in value))
@@ -65,14 +65,10 @@ export function restore(value) {
     const { start, moves } = value;
     if (!isPlayableBoard(start) || isSolved(start) || !Array.isArray(moves))
         return null;
-    let board = start;
+    const game = newGame(start);
     for (const tile of moves) {
-        if (isSolved(board))
+        if (!game.play(tile))
             return null;
-        const next = slide(board, tile);
-        if (!next)
-            return null;
-        board = next;
     }
-    return { start, board, moves: [...moves] };
+    return game;
 }

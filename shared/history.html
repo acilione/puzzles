@@ -1,0 +1,19 @@
+<div class="move-actions">
+  <button id="open-history" class="icon-button" aria-label="Move history" title="Move history" disabled>
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5.2v5h5"/><path d="M4 9.8a8.3 8.3 0 1 1 .4 6.2"/><path d="M12 7v5.5l3.5 2"/></svg>
+  </button>
+  <button id="undo" class="secondary-button" aria-label="Undo" title="Undo" disabled>
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12"/></svg><span>Undo</span>
+  </button>
+</div>
+<div id="review-controls" hidden>
+  <div class="review-heading">
+    <output id="review-label" for="review-step"></output>
+    <button id="return-game">Back to game</button>
+  </div>
+  <div class="review-navigation">
+    <button id="previous-move" class="icon-button" aria-label="Previous move"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+    <input id="review-step" type="range" min="0" aria-label="Move history">
+    <button id="next-move" class="icon-button" aria-label="Next move"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+</div>

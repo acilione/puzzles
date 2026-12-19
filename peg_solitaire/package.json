@@ -6,11 +6,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "node ../shared/sync.mjs peg_solitaire && tsc",
     "test": "npm run build && node --test",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../shared/sync.mjs peg_solitaire && tsc --noEmit",
     "start": "node local-server.mjs",
-    "watch": "tsc --watch"
+    "watch": "node ../shared/sync.mjs peg_solitaire && tsc --watch"
   },
   "devDependencies": {
     "typescript": "5.9.3"

@@ -26,7 +26,7 @@ Run `npm ci` once from the project folder to install the TypeScript compiler. Wh
 
 The compiler writes the JavaScript files in `dist/`. Make logic changes in `src/` so rebuilding keeps them. Keep the HTML, CSS, and assets in `dist/` because they are maintained directly there.
 
-The collection’s palette, buttons, navigation markup, and theme preference are maintained in `shared/` at the workspace root. After editing those files, run `node shared/sync.mjs` from the workspace root to update both standalone sites.
+The collection’s controls, move history, saved games, and theme are maintained in [shared](../shared/). Each build copies the shared TypeScript into `src/shared/`. After editing shared code, run `npm test` in each game to rebuild all three standalone sites.
 
 ## Deploy to a static host
 

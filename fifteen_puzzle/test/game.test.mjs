@@ -26,7 +26,14 @@ test('shuffled boards contain every tile, are solvable and start unfinished', ()
 
 test('a saved game replays to the same position, including the winning move', () => {
   const start = slide(solvedBoard(), 15);
-  assert.deepEqual(restore({start, moves:[14, 14, 15]}), {start, moves:[14, 14, 15], board:solvedBoard()});
+  const game = restore({start, moves:[14, 14, 15]});
+  assert.deepEqual(game.start, start);
+  assert.deepEqual(game.moves, [14, 14, 15]);
+  assert.deepEqual(game.board, solvedBoard());
+  assert.deepEqual(game.position(1), slide(start, 14));
+  assert.equal(game.undo(), 15);
+  assert.deepEqual(game.board, start);
+  assert.deepEqual(game.moves, [14, 14]);
   assert.equal(restore({start, moves:[1]}), null);
   assert.equal(restore({start, moves:[15, 14]}), null);
 });
