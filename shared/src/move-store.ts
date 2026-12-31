@@ -5,6 +5,7 @@ const blockSize = 128;
 export class MoveStore {
   private readonly key: string;
   private blocks = 0;
+  private cleanupEnd = 0;
 
   constructor(key: string) {
     this.key = key;
@@ -38,8 +39,13 @@ export class MoveStore {
   save(moves: readonly unknown[], start?: readonly number[]) {
     try {
       const blocks = Math.floor(moves.length / blockSize);
+      // Undo invalidates whole blocks even if saving the shorter history fails.
+      // Keep them on disk until the main key no longer references them.
+      if (blocks < this.blocks) {
+        this.cleanupEnd = Math.max(this.cleanupEnd, this.blocks);
+        this.blocks = blocks;
+      }
       // Remember each successful write even if a later one hits the quota.
-      // The old save stays readable until the main key is updated.
       while (this.blocks < blocks) {
         const i = this.blocks;
         const block = moves.slice(i * blockSize, (i + 1) * blockSize);
@@ -49,9 +55,8 @@ export class MoveStore {
       const tail = moves.slice(blocks * blockSize);
       const saved = blocks ? { blocks, start, moves: tail } : start ? { start, moves: tail } : tail;
       localStorage.setItem(this.key, JSON.stringify(saved));
-      const previous = this.blocks;
-      this.blocks = blocks;
-      for (let i = blocks; i < previous; i++) localStorage.removeItem(this.key + ':' + i);
+      for (let i = blocks; i < this.cleanupEnd; i++) localStorage.removeItem(this.key + ':' + i);
+      this.cleanupEnd = 0;
     } catch { /* Continue in memory if storage is unavailable or full. */ }
   }
 }
