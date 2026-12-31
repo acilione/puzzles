@@ -35,17 +35,21 @@ test('review and undo use stored positions, including each stretch of a drag', (
 });
 
 function memoryStorage() {
-  const data = new Map(), writes = [];
+  const data = new Map(), writes = [], blocked = new Set();
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     value: {
       get length() { return data.size; },
       getItem: key => data.get(key) ?? null,
-      setItem(key, value) { writes.push(value.length); data.set(key, value); },
+      setItem(key, value) {
+        if (blocked.has(key)) throw new Error('Storage full');
+        writes.push(value.length);
+        data.set(key, value);
+      },
       removeItem: key => data.delete(key)
     }
   });
-  return { data, writes };
+  return { data, writes, blocked };
 }
 
 test('legacy saves migrate once, then writes stay bounded across undo, branching and restart', () => {
@@ -87,23 +91,58 @@ test('a shuffled start survives a long save and missing blocks are rejected', ()
 });
 
 test('a failed migration keeps the old save and only retries unfinished blocks', () => {
-  const { data, writes } = memoryStorage();
+  const { data, writes, blocked } = memoryStorage();
   const moves = Array.from({ length: 1024 }, (_, i) => i % 2 ? up : down);
   data.set('game', JSON.stringify(moves));
   const store = new MoveStore('game');
-  const setItem = localStorage.setItem;
-  localStorage.setItem = (key, value) => {
-    if (key === 'game:5') throw new Error('Storage full');
-    setItem(key, value);
-  };
+  blocked.add('game:5');
   store.save(moves);
   assert.deepEqual(new MoveStore('game').read(), moves);
   writes.length = 0;
   store.save([...moves, down]);
   assert.equal(writes.length, 0);
-  localStorage.setItem = setItem;
+  blocked.clear();
   store.save([...moves, down]);
   assert.deepEqual(new MoveStore('game').read(), [...moves, down]);
+});
+
+test('branching after a failed undo save rewrites only the changed block and tail', () => {
+  const { writes, blocked } = memoryStorage();
+  const moves = Array.from({ length: 256 }, (_, i) => i % 2 ? up : down);
+  const store = new MoveStore('game');
+  store.save(moves);
+
+  blocked.add('game');
+  moves.pop();
+  store.save(moves);
+  assert.deepEqual(new MoveStore('game').read(), [...moves, up]);
+
+  blocked.clear();
+  writes.length = 0;
+  moves.push(right);
+  store.save(moves);
+  assert.deepEqual(new MoveStore('game').read(), moves);
+  assert.equal(writes.length, 2);
+});
+
+test('undo across uncommitted blocks discards stale moves and cleans up after recovery', () => {
+  const { data, blocked } = memoryStorage();
+  const moves = Array.from({ length: 256 }, (_, i) => i % 2 ? up : down);
+  data.set('game', JSON.stringify(moves));
+  const store = new MoveStore('game');
+  blocked.add('game');
+  store.save(moves);
+  while (moves.length > 127) {
+    moves.pop();
+    store.save(moves);
+  }
+  assert.ok(data.has('game:1'));
+
+  blocked.clear();
+  moves.push(right);
+  store.save(moves);
+  assert.deepEqual(new MoveStore('game').read(), moves);
+  assert.ok(!data.has('game:1'));
 });
 
 test('blocked storage does not prevent play', () => {
